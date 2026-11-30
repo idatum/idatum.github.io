@@ -54,9 +54,9 @@
 <h4>Configuring FreeBSD for IPv6</h4>
 <p>Now that the VM configuration has IPv6 set, we next need to configure our FreeBSD VM to receive an IPv6 address from Azure. An Azure VM first needs an internal IPv6 address provided via the address space we added to our VNET address spaces and IPv6 IP configuration. We first need to run <code>sudo pkg install dual-dhclient</code>.</p>
 <p>Once you have <code>dual-dhclient</code> installed, add the following to <code>/etc/rc.conf</code>:</p>
-<div class="highlight"><pre><span></span><code>ipv6_activate_all_interfaces=&quot;YES&quot;
-ifconfig_hn0_ipv6=&quot;SYNCDHCP accept_rtadv&quot;
-dhclient_program=&quot;/usr/local/sbin/dual-dhclient&quot;
+<div class="highlight"><pre><span></span><code>ipv6_activate_all_interfaces="YES"
+ifconfig_hn0_ipv6="SYNCDHCP accept_rtadv"
+dhclient_program="/usr/local/sbin/dual-dhclient"
 </code></pre></div>
 
 <p>Now reboot and when you log back in do an <code>ifconfig hn0</code> and you'll see the internal IPv6 we configured, e.g. <code>inet6 2404:f800:0:1::4 prefixlen 128</code>. The VM now has a local IP that gets you to the VNET's public facing IPv6 that you previously configured in the VNET subnet. Do a simple test:</p>
@@ -78,7 +78,7 @@ dhclient_program=&quot;/usr/local/sbin/dual-dhclient&quot;
 <p>My home firewall (OpenBSD) passes in an IPv6 port to a FreeBSD jail that runs a hardened sshd daemon on my IPv6-only home lab VLAN. When I'm away, my laptop usually has IPv6 via my tethered mobile phone and I can connect directly via IPv6. I can also use an IPv6 SSH tunnel for things like connecting remotely to Home Assistant or RDP'ing into my home Windows client. When I can't get IPv6 when away, I need a way to bridge from IPv4 to IPv6.</p>
 <p>What I'll show is how I add an SSH reverse tunnel from my home lab SSH server to my FreeBSD VM. I created an A record for my domain (e.g. subdomain.idatum.net) that has the public IPv4 for the FreeBSD VM. I don't need to add an AAAA record, since the point of this is an IPv4 to IPv6 bridge. With NAT64/DNS64 on my IPv6-only VLAN, my SSH server uses an IPv6 with the DNS64 prefix I have in my OpenBSD router <code>/var/unbound/etc/unbound.conf</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># DNS64</span>
-<span class="n">module-config:</span> <span class="s">&quot;dns64 iterator&quot;</span>
+<span class="n">module-config:</span> <span class="s">"dns64 iterator"</span>
 <span class="n">dns64-prefix:</span> <span class="mi">64</span>:<span class="n">ff9b::</span>/<span class="mi">96</span>
 </code></pre></div>
 

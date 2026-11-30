@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Lab Notes | FreeBSD as a cloud VM SSH jump host</title>
+    <link rel="shortcut icon" type="image/png" href="./favicon.png">
+    <link rel="shortcut icon" type="image/x-icon" href="./favicon.ico">
+    <link href="https://idatum.net/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Lab Notes Full Atom Feed" />
+    <link href="https://idatum.net/feeds/bsd.atom.xml" type="application/atom+xml" rel="alternate" title="Lab Notes Categories Atom Feed" />
+    <link rel="stylesheet" href="./theme/css/main.css" type="text/css" />
+    <link rel="stylesheet" href="./theme/css/pygments.css" type="text/css" />
+    <meta name="generator" content="Pelican" />
+    <meta name="description" content="" />
+    <meta name="author" content="@joelp@mastodon.sdf.org" />
+
+    <meta name="keywords" content="FreeBSD,OpenSSH" />
+</head>
+<body>
+    <header>
+        <nav style="overflow: hidden;">
+            <ul>
+                <li><a href="./">Home</a></li>
+                    <li class="active"><a href="./category/bsd.html">BSD</a></li>
+                    <li><a href="./category/home-automation.html">Home automation</a></li>
+                    <li><a href="./category/sdr.html">SDR</a></li>
+            </ul>
+        </nav>
+        <div>
+        <h1><a href="./">
+            <image src='' class="avatar" width="50px" /><span class="site_title">Lab Notes</span>
+            </a></h1></div>
+            <h2>Various personal weekend projects</h2>
+        </div>
+    </header>
+    <div id="wrapper">
+        <div id="content">    <h4 class="date">Nov 29, 2026</h4>
+
+<article class="post">
+    <h2 class="title">
+        <a href="./freebsd-as-a-cloud-vm-ssh-jump-host.html" rel="bookmark" title="Permanent Link to &quot;FreeBSD as a cloud VM SSH jump host&quot;">FreeBSD as a cloud VM SSH jump host</a>
+    </h2>
+
+                
+    <p>Here are my notes on using FreeBSD ARM64 on Azure to remotely access my home network using SSH.</p>
+<h4>Uses for a cloud VM SSH jump host</h4>
+<p>There are serveral reasons I want to remotely access my home (IPv6-only) lab network, either from a laptop tethered to my phone, Termux on my Android phone, or from a work device.</p>
+<ul>
+<li>Home automation</li>
+<li>
+<p>For home automation I use Home Assistant. I either want to display the HA web interface locally, or just check on HA logs, etc. </p>
+</li>
+<li>
+<p>Checking on home lab servers</p>
+</li>
+<li>
+<p>Sometimes I have to debug a service running on one of my home lab servers.</p>
+</li>
+<li>
+<p>Remote desktop</p>
+</li>
+<li>
+<p>RDP gets me into my Windows machine to check on mail etc.</p>
+</li>
+<li>
+<p>Boredom</p>
+</li>
+<li>Sometimes I'm sitting in an airport or whatever and I just need a way to pass the time, and there's always something on my to-do list for my home lab.</li>
+</ul>
+<h4>Home lab sshd for remote access</h4>
+<p>I don't want to open any ports on my home OpenBSD router. I also prefer to not allow SSH logins directly into my router from a remote client. Instead I want a machine that's always up and running a dedicated sshd FreeBSD jail.</p>
+<p>On that FreeBSD jail, only SSH key authentication is allowed. There are other sshd_config settings that further lock things down. Look for some good resources online on how to make your sshd the most secure.</p>
+<h4>ssh -J option</h4>
+<p>The ssh client has an option to connect to the destination host by "jumping" through another host. What's cool about this is how trust works between the the 3 hosts. Given hostA as the client, hostB the jump host, and hostC the destination (sshd jail), the connection path looks like this:</p>
+<p>hostA --&gt; hostB --&gt; hostC</p>
+<p>The trust relationship works like this:</p>
+<ul>
+<li>hostC trusts hostA.</li>
+<li>hostB trusts hostA.</li>
+<li>hostC does not trust hostB.</li>
+</ul>
+<p>Assume no password auth and only key auth. Both hostB and hostC would have the client hostA's public key in their authorized_keys, but hostC does not have hostB's.</p>
+<p>If hostB is a public endpoint on a VM and it gets compromised, you can worry less about an advisary moving easily to hostC, your home lab sshd.</p>
+<p>Here's what the CLI would look like:</p>
+<p><code>ssh -J user@hostB:2222 user@hostC -p 2223</code></p>
+<p>This connects an SSH client to port 2222 on hostB, then connects to hostC through local port 2223 on hostB.</p>
+<h3>SSH reverse tunnels</h3>
+<p>In the example above, port 2223 is open on hostB to hostC. This is a reverse SSH tunnel. On the sshd jail on hostC a script can maintain an SSH connection to hostB and open the port. The script for the reverse tunnel can look something like this:</p>
+<div class="highlight"><pre><span></span><code><span class="k">while</span><span class="w"> </span><span class="o">[</span><span class="n"> true </span><span class="o">]</span>
+<span class="n">do</span>
+<span class="w">    </span><span class="n">ssh</span><span class="w"> </span><span class="o">-</span><span class="n">NT</span><span class="w"> </span><span class="o">-</span><span class="n">R</span><span class="w"> </span><span class="mi">2223</span><span class="err">:</span><span class="nl">localhost</span><span class="p">:</span><span class="mi">22</span><span class="w"> </span><span class="err">\</span>
+<span class="w">        </span><span class="o">-</span><span class="n">o</span><span class="w"> </span><span class="n">ExitOnForwardFailure</span><span class="o">=</span><span class="n">yes</span><span class="w"> </span><span class="err">\</span>
+<span class="w">        </span><span class="o">-</span><span class="n">o</span><span class="w"> </span><span class="n">TCPKeepAlive</span><span class="o">=</span><span class="n">yes</span><span class="w"> </span><span class="err">\</span>
+<span class="w">        </span><span class="o">-</span><span class="n">o</span><span class="w"> </span><span class="n">ConnectTimeout</span><span class="o">=</span><span class="mi">5</span><span class="w"> </span><span class="err">\</span>
+<span class="w">        </span><span class="o">-</span><span class="n">o</span><span class="w"> </span><span class="n">ServerAliveInterval</span><span class="o">=</span><span class="mi">2</span><span class="w"> </span><span class="err">\</span>
+<span class="w">        </span><span class="o">-</span><span class="n">o</span><span class="w"> </span><span class="n">ServerAliveCountMax</span><span class="o">=</span><span class="mi">2</span><span class="w"> </span><span class="err">\</span>
+<span class="w">        </span><span class="o">-</span><span class="n">p</span><span class="w"> </span><span class="mi">2222</span><span class="w"> </span><span class="k">user</span><span class="nv">@hostB</span>
+<span class="w">    </span><span class="n">sleep</span><span class="w"> </span><span class="mi">5</span>
+<span class="n">done</span>
+</code></pre></div>
+
+<p>The script connects to hostB:2222 and opens localhost:2223.</p>
+<h4>FreeBSD VM sshd jail</h4>
+<p>I already have a FreeBSD (small, low cost) instance running for a simple website I use for my home weather station data and weather cam. A jail isolates the nginx server. It is easy for me to add another jail that serves as the sshd jump host.</p>
+<p>Again, the sshd settings on the VM sshd jail only allow key auth and uses the most secure settings focused on serving as a jump host and allowing the reverse proxy setup from my home FreeBSD sshd jail.</p>
+<p>The FreeBSD VM has both a public IPv4 and IPv6 address. When I tether my laptop, my phone gives an IPv6 address. If no IPv6 is available, I can still get through to my IPv6-only home lab network via IPv4.</p>
+<h4>Summary</h4>
+<p>Cool, I now have a way to securely access my home lab network without having to open a port on my home router. Using SSH opens a lot of ways to access various services on my home lab network remotely. For example, to access my HA instance directly from my remote laptops browser, I can set up an SSH tunnel. It looks something like this:</p>
+<p><code>ssh -J user@$hostB:2222,user@localhost:2223 user@ha-server -NT -L 8123:localhost:8123</code></p>
+<p>The connect path looks like this:</p>
+<p>hostA --&gt; hostB:2222 --&gt; hostB:localhost:2223 --&gt; hostC --&gt; ha-server</p>
+<p>This opens port localhost:8123 on hostA (laptop) by jumping to hostC which then connects to ha-server to set up the SSH tunnel for HA's port 8123. From my laptop, I use my browser to connect to http://localhost:8123 to show my HA dashboard. I'm not concerned about using http instead of https because I know the identity of each of the sshd instances, and SSH provides encryption.</p>
+<p>SSH and FreeBSD jails, both great tools.</p>
+    <div class="clear"></div>
+
+    <div class="hidden">
+        <br/>
+        <a href="./category/bsd.html" rel="tag">BSD</a>
+        &nbsp;&middot;
+            &nbsp;<a href="./tag/freebsd.html" class="tags">FreeBSD</a>
+            &nbsp;<a href="./tag/openssh.html" class="tags">OpenSSH</a>
+    </div>
+</article>            <div class="clear"></div>
+            <footer>
+                <a rel="me" href="https://mastodon.sdf.org/@joelp">© 2024 mastodon.sdf.org/@joelp</a>
+                <br/>
+                <a href="https://github.com/idatum">GitHub repos</a>
+                &middot;
+                <a href="./feeds/all.atom.xml" rel="alternate">Atom Feed</a>
+            </footer>
+        </div>
+        <div class="clear"></div>
+    </div>
+</body>
+</html>
