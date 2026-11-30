@@ -44,18 +44,18 @@
                 
     <p>Here are my notes on using FreeBSD ARM64 on Azure to remotely access my home network using SSH.</p>
 <h4>Uses for a cloud VM SSH jump host</h4>
-<p>There are serveral reasons I want to remotely access my home (IPv6-only) lab network, either from a laptop tethered to my phone, Termux on my Android phone, or from a work device.</p>
+<p>There are several reasons I want to remotely access my home (IPv6-only) lab network, either from a laptop tethered to my phone, Termux on my Android phone, or from a work device.</p>
 <ul>
 <li>
 <p>Home automation</p>
 <ul>
-<li>For home automation I use Home Assistant. I either want to display the HA web interface locally, or just check on HA logs, etc. </li>
+<li>For home automation I use Home Assistant (HA). I either want to display the HA web interface locally, or just check on HA logs, etc. </li>
 </ul>
 </li>
 <li>
 <p>Checking on home lab servers</p>
 <ul>
-<li>Sometimes I have to debug a service running on one of my home lab servers.</li>
+<li>Sometimes I have to remotely debug a service running on one of my home lab servers.</li>
 </ul>
 </li>
 <li>
@@ -72,24 +72,24 @@
 </li>
 </ul>
 <h4>Home lab sshd for remote access</h4>
-<p>I don't want to open any ports on my home OpenBSD router. I also prefer to not allow SSH logins directly into my router from a remote client. Instead I want a machine that's always up and running a dedicated sshd FreeBSD jail.</p>
-<p>On that FreeBSD jail, only SSH key authentication is allowed. There are other sshd_config settings that further lock things down. Look for some good resources online on how to make your sshd the most secure.</p>
+<p>I don't want to open any ports on my home OpenBSD router. I also prefer to not allow SSH logins directly into my router from a remote client. Instead I want a machine that's always up and running a dedicated <code>sshd</code> FreeBSD jail.</p>
+<p>On that FreeBSD jail, only SSH key authentication is allowed. There are other <code>sshd_config</code> settings that further lock things down. Look for some good resources online on how to make your <code>sshd</code> the most secure for environment.</p>
 <h4>ssh -J option</h4>
-<p>The ssh client has an option to connect to the destination host by "jumping" through another host. What's cool about this is how trust works between the the 3 hosts. Given hostA as the client, hostB the jump host, and hostC the destination (sshd jail), the connection path looks like this:</p>
+<p>The <code>ssh</code> client has an option to connect to the destination host by "jumping" through another host. What's cool about this is how trust works between the the 3 hosts. Given hostA as the client, hostB the jump host, and hostC the destination (sshd jail), the connection path looks like this:</p>
 <p>hostA --&gt; hostB --&gt; hostC</p>
 <p>The trust relationship works like this:</p>
 <ul>
-<li>hostC trusts hostA.</li>
 <li>hostB trusts hostA.</li>
+<li>hostC trusts hostA.</li>
 <li>hostC does not trust hostB.</li>
 </ul>
-<p>Assume no password auth and only key auth. Both hostB and hostC would have the client hostA's public key in their authorized_keys, but hostC does not have hostB's.</p>
-<p>If hostB is a public endpoint on a VM and it gets compromised, you can worry less about an advisary moving easily to hostC, your home lab sshd.</p>
+<p>Assume no password auth and only key auth. Both hostB and hostC would have the client hostA's public key in their <code>authorized_keys</code>, but hostC does not have hostB's.</p>
+<p>If hostB is a public endpoint on a VM and it gets compromised, you can worry less about an adversary moving easily to hostC, your home lab <code>sshd</code>.</p>
 <p>Here's what the CLI would look like:</p>
 <p><code>ssh -J user@hostB:2222 user@hostC -p 2223</code></p>
-<p>This connects an SSH client to port 2222 on hostB, then connects to hostC through local port 2223 on hostB.</p>
+<p>This connects an SSH client to port 2222 on hostB, then connects to hostC through local port 2223 on hostB. More on port 2223 next.</p>
 <h3>SSH reverse tunnels</h3>
-<p>In the example above, port 2223 is open on hostB to hostC. This is a reverse SSH tunnel. On the sshd jail on hostC a script can maintain an SSH connection to hostB and open the port. The script for the reverse tunnel can look something like this:</p>
+<p>In the example above, port 2223 is open (only localhost, not external) on hostB to connect to hostC. This is a reverse SSH tunnel. On the sshd jail on hostC a shell script can maintain an SSH connection to hostB and open the port. The script for the reverse tunnel can look something like this:</p>
 <div class="highlight"><pre><span></span><code><span class="k">while</span><span class="w"> </span><span class="o">[</span><span class="n"> true </span><span class="o">]</span>
 <span class="n">do</span>
 <span class="w">    </span><span class="n">ssh</span><span class="w"> </span><span class="o">-</span><span class="n">NT</span><span class="w"> </span><span class="o">-</span><span class="n">R</span><span class="w"> </span><span class="mi">2223</span><span class="err">:</span><span class="nl">localhost</span><span class="p">:</span><span class="mi">22</span><span class="w"> </span><span class="err">\</span>
@@ -103,18 +103,18 @@
 <span class="n">done</span>
 </code></pre></div>
 
-<p>The script connects to hostB:2222 and opens localhost:2223.</p>
+<p>The script connects to hostB:2222 and opens localhost:2223. Note the -R option.</p>
 <h4>FreeBSD VM sshd jail</h4>
 <p>I already have a FreeBSD (small, low cost) instance running for a simple website I use for my home weather station data and weather cam. A jail isolates the nginx server. It is easy for me to add another jail that serves as the sshd jump host.</p>
-<p>Again, the sshd settings on the VM sshd jail only allow key auth and uses the most secure settings focused on serving as a jump host and allowing the reverse proxy setup from my home FreeBSD sshd jail.</p>
+<p>Again, the <code>sshd</code> settings on the VM sshd jail only allow key auth and uses the most secure settings focused on serving as a jump host and allowing the reverse proxy setup from my home FreeBSD sshd jail.</p>
 <p>The FreeBSD VM has both a public IPv4 and IPv6 address. When I tether my laptop, my phone gives an IPv6 address. If no IPv6 is available, I can still get through to my IPv6-only home lab network via IPv4.</p>
 <h4>Summary</h4>
-<p>Cool, I now have a way to securely access my home lab network without having to open a port on my home router. Using SSH opens a lot of ways to access various services on my home lab network remotely. For example, to access my HA instance directly from my remote laptops browser, I can set up an SSH tunnel. It looks something like this:</p>
+<p>Cool, I now have a way to securely access my home lab network without having to open a port on my home router. Using SSH opens a lot of ways to access various services on my home lab network remotely. For example, to access my HA instance directly from my remote laptop browser, I can set up an SSH tunnel (-L option). It looks something like this:</p>
 <p><code>ssh -J user@$hostB:2222,user@localhost:2223 user@ha-server -NT -L 8123:localhost:8123</code></p>
 <p>The connect path looks like this:</p>
 <p>hostA --&gt; hostB:2222 --&gt; hostB:localhost:2223 --&gt; hostC --&gt; ha-server</p>
-<p>This opens port localhost:8123 on hostA (laptop) by jumping to hostC which then connects to ha-server to set up the SSH tunnel for HA's port 8123. From my laptop, I use my browser to connect to http://localhost:8123 to show my HA dashboard. I'm not concerned about using http instead of https because I know the identity of each of the sshd instances, and SSH provides encryption.</p>
-<p>SSH and FreeBSD jails are both great tools.</p>
+<p>This opens port localhost:8123 on hostA (laptop) by jumping to hostC which then connects to ha-server to set up the SSH tunnel for HA's port 8123. From my laptop, I use my browser to connect to http://localhost:8123 to log into my HA dashboard. I'm not concerned about using http instead of https because I know the identity of each of the <code>sshd</code> instances, and SSH provides encryption.</p>
+<p>SSH and FreeBSD jails are both great tools to remotely access your home network.</p>
     <div class="clear"></div>
 
     <div class="hidden">
