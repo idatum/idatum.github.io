@@ -43,26 +43,30 @@
 <h4>Uses for a cloud VM SSH jump host</h4>
 <p>There are serveral reasons I want to remotely access my home (IPv6-only) lab network, either from a laptop tethered to my phone, Termux on my Android phone, or from a work device.</p>
 <ul>
-<li>Home automation</li>
 <li>
-<p>For home automation I use Home Assistant. I either want to display the HA web interface locally, or just check on HA logs, etc. </p>
+<p>Home automation</p>
+<ul>
+<li>For home automation I use Home Assistant. I either want to display the HA web interface locally, or just check on HA logs, etc. </li>
+</ul>
 </li>
 <li>
 <p>Checking on home lab servers</p>
-</li>
-<li>
-<p>Sometimes I have to debug a service running on one of my home lab servers.</p>
+<ul>
+<li>Sometimes I have to debug a service running on one of my home lab servers.</li>
+</ul>
 </li>
 <li>
 <p>Remote desktop</p>
-</li>
-<li>
-<p>RDP gets me into my Windows machine to check on mail etc.</p>
+<ul>
+<li>RDP gets me into my Windows machine to check on mail etc.</li>
+</ul>
 </li>
 <li>
 <p>Boredom</p>
-</li>
+<ul>
 <li>Sometimes I'm sitting in an airport or whatever and I just need a way to pass the time, and there's always something on my to-do list for my home lab.</li>
+</ul>
+</li>
 </ul>
 <h4>Home lab sshd for remote access</h4>
 <p>I don't want to open any ports on my home OpenBSD router. I also prefer to not allow SSH logins directly into my router from a remote client. Instead I want a machine that's always up and running a dedicated sshd FreeBSD jail.</p>
