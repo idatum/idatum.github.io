@@ -108,7 +108,7 @@
 <p>The connect path looks like this:</p>
 <p>hostA --&gt; hostB:2222 --&gt; hostB:localhost:2223 --&gt; hostC --&gt; ha-server</p>
 <p>This opens port localhost:8123 on hostA (laptop) by jumping to hostC which then connects to ha-server to set up the SSH tunnel for HA's port 8123. From my laptop, I use my browser to connect to http://localhost:8123 to show my HA dashboard. I'm not concerned about using http instead of https because I know the identity of each of the sshd instances, and SSH provides encryption.</p>
-<p>SSH and FreeBSD jails, both great tools.</p>
+<p>SSH and FreeBSD jails are both great tools.</p>
     <div class="clear"></div>
 
     <div class="hidden">
