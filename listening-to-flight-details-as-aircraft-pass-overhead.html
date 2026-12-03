@@ -33,7 +33,7 @@
             <h2>Various personal weekend projects</h2>
         </div>
     </header>
-    <div id="wrapper">
+    <div id="wrapper" class="">
         <div id="content">    <h4 class="date">Dec 17, 2023</h4>
 
 <article class="post">
@@ -58,26 +58,26 @@
 <h4>Using Azure for TTS</h4>
 <p>Now that I can generate a sentence describing a passing flight, any TTS solution works. If you have Home Assistant Assist set up, that would probably work well (although I never tried).</p>
 <p>I use Azure Speech service to generate a wave file. It's cheap and easy to use, and I like their voices. Here's an abbreviated Python code snippet that generates a temporary wave file:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTemporaryFile</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">azure.cognitiveservices.speech</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpeechConfig</span><span class="p">,</span> <span class="n">SpeechSynthesizer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">azure.cognitiveservices.speech.audio</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioOutputConfig</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">tempfile</span> <span class="kn">import</span> <span class="n">NamedTemporaryFile</span>
+<span class="kn">from</span> <span class="nn">azure.cognitiveservices.speech</span> <span class="kn">import</span> <span class="n">SpeechConfig</span><span class="p">,</span> <span class="n">SpeechSynthesizer</span>
+<span class="kn">from</span> <span class="nn">azure.cognitiveservices.speech.audio</span> <span class="kn">import</span> <span class="n">AudioOutputConfig</span>
 
-<span class="n">Speech_config</span> <span class="o">=</span> <span class="n">SpeechConfig</span><span class="p">(</span><span class="n">subscription</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'COGS_KEY'</span><span class="p">],</span> <span class="n">region</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'COGS_REGION'</span><span class="p">])</span>
+<span class="n">Speech_config</span> <span class="o">=</span> <span class="n">SpeechConfig</span><span class="p">(</span><span class="n">subscription</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;COGS_KEY&#39;</span><span class="p">],</span> <span class="n">region</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;COGS_REGION&#39;</span><span class="p">])</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">create_wave</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-    <span class="n">filename</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">NamedTemporaryFile</span><span class="p">(</span><span class="nb">dir</span><span class="o">=</span><span class="s1">'/var/www/wav'</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">.wav"</span>
+<span class="k">def</span> <span class="nf">create_wave</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">NamedTemporaryFile</span><span class="p">(</span><span class="nb">dir</span><span class="o">=</span><span class="s1">&#39;/var/www/wav&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">.wav&quot;</span>
     <span class="n">audio_config</span> <span class="o">=</span> <span class="n">AudioOutputConfig</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="n">filename</span><span class="p">)</span>
-    <span class="n">ssml</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'&lt;speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" </span><span class="se">\</span>
-<span class="s1">        xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US"&gt; </span><span class="se">\</span>
-<span class="s1">        &lt;voice name="en-US-JennyNeural"&gt; </span><span class="se">\</span>
-<span class="s1">        &lt;mstts:express-as style="newscast"&gt; </span><span class="se">\</span>
-<span class="s1">            &lt;prosody rate="+25.00%"&gt; </span><span class="se">\</span>
+    <span class="n">ssml</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;&lt;speak version=&quot;1.0&quot; xmlns=&quot;http://www.w3.org/2001/10/synthesis&quot; </span><span class="se">\</span>
+<span class="s1">        xmlns:mstts=&quot;https://www.w3.org/2001/mstts&quot; xml:lang=&quot;en-US&quot;&gt; </span><span class="se">\</span>
+<span class="s1">        &lt;voice name=&quot;en-US-JennyNeural&quot;&gt; </span><span class="se">\</span>
+<span class="s1">        &lt;mstts:express-as style=&quot;newscast&quot;&gt; </span><span class="se">\</span>
+<span class="s1">            &lt;prosody rate=&quot;+25.00%&quot;&gt; </span><span class="se">\</span>
 <span class="s1">            </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s1"> </span><span class="se">\</span>
 <span class="s1">            &lt;/prosody&gt; </span><span class="se">\</span>
 <span class="s1">        &lt;/mstts:express-as&gt; </span><span class="se">\</span>
 <span class="s1">        &lt;/voice&gt; </span><span class="se">\</span>
-<span class="s1">        &lt;/speak&gt;'</span>
+<span class="s1">        &lt;/speak&gt;&#39;</span>
     <span class="n">synthesizer</span> <span class="o">=</span> <span class="n">SpeechSynthesizer</span><span class="p">(</span><span class="n">speech_config</span><span class="o">=</span><span class="n">Speech_config</span><span class="p">,</span> <span class="n">audio_config</span><span class="o">=</span><span class="n">audio_config</span><span class="p">)</span>
     <span class="n">_</span> <span class="o">=</span> <span class="n">synthesizer</span><span class="o">.</span><span class="n">speak_ssml_async</span><span class="p">(</span><span class="n">ssml</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">filename</span>
@@ -89,10 +89,10 @@
 
 <span class="k">while</span><span class="w"> </span><span class="nb">true</span>
 <span class="k">do</span>
-<span class="w">    </span>mosquitto_sub<span class="w"> </span>-v<span class="w"> </span>-t<span class="w"> </span><span class="s2">"ADSB/speech/wave"</span><span class="w"> </span>-u<span class="w"> </span>mosquitto_sub<span class="w"> </span>-P<span class="w"> </span><span class="k">$(</span>cat<span class="w"> </span>~/.mosquitto_sub<span class="k">)</span><span class="w"> </span>-h<span class="w"> </span>mqtt.host<span class="w"> </span>-p<span class="w"> </span><span class="m">8883</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>msg
+<span class="w">    </span>mosquitto_sub<span class="w"> </span>-v<span class="w"> </span>-t<span class="w"> </span><span class="s2">&quot;ADSB/speech/wave&quot;</span><span class="w"> </span>-u<span class="w"> </span>mosquitto_sub<span class="w"> </span>-P<span class="w"> </span><span class="k">$(</span>cat<span class="w"> </span>~/.mosquitto_sub<span class="k">)</span><span class="w"> </span>-h<span class="w"> </span>mqtt.host<span class="w"> </span>-p<span class="w"> </span><span class="m">8883</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>msg
 <span class="w">    </span><span class="k">do</span>
-<span class="w">        </span><span class="nv">wave</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="nv">$msg</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="k">)</span>
-<span class="w">        </span>curl<span class="w"> </span>--silent<span class="w"> </span>--output<span class="w"> </span>-<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: text/plain"</span><span class="w"> </span>--data<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">wave</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"http:myserver/speech/wave"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>paplay
+<span class="w">        </span><span class="nv">wave</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="nv">$msg</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">&#39;{print $2}&#39;</span><span class="k">)</span>
+<span class="w">        </span>curl<span class="w"> </span>--silent<span class="w"> </span>--output<span class="w"> </span>-<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: text/plain&quot;</span><span class="w"> </span>--data<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">wave</span><span class="si">}</span><span class="s2">&quot;</span><span class="w"> </span><span class="s2">&quot;http:myserver/speech/wave&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>paplay
 <span class="w">    </span><span class="k">done</span>
 <span class="k">done</span>
 </code></pre></div>

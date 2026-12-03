@@ -31,8 +31,10 @@
             <h2>Various personal weekend projects</h2>
         </div>
     </header>
-    <div id="wrapper">
-        <div id="content">    <h4 class="date">Nov 29, 2026</h4>
+    <div id="wrapper" class="notes-wrapper">
+        <div id="content"><div class="notes-layout has-related-notes">
+        <div class="featured-note">
+    <h4 class="date">Nov 29, 2026</h4>
 
 <article class="post">
     <h2 class="title">
@@ -122,15 +124,13 @@
             &nbsp;<a href="../tag/freebsd.html" class="tags selected">FreeBSD</a>
             &nbsp;<a href="../tag/openssh.html" class="tags">OpenSSH</a>
     </div>
-</article>            <section id="content" class="body">
-                <h1>Releated notes</h1>
-                <hr />
+</article>        </div>
+            <aside class="related-notes" aria-labelledby="related-notes-heading">
+                <h2 id="related-notes-heading">Related notes</h2>
                 <ol id="posts-list" class="hfeed">
         <li><article class="hentry">
-            <header>
-                <h1><a href="../using-freebsd-zfs-and-ipv6-on-azure.html" rel="bookmark"
-                        title="Permalink to Using FreeBSD, ZFS, and IPv6 on Azure">Using FreeBSD, ZFS, and IPv6 on Azure</a></h1>
-            </header>
+            <h3><a href="../using-freebsd-zfs-and-ipv6-on-azure.html" rel="bookmark"
+                    title="Permalink to Using FreeBSD, ZFS, and IPv6 on Azure">Using FreeBSD, ZFS, and IPv6 on Azure</a></h3>
 
             <div class="entry-content">
             <p>Microsoft Azure is a good choice for a low cost VM instance running FreeBSD root on ZFS with IPv6.</p>
@@ -138,10 +138,8 @@
             </div>
         </article></li>
         <li><article class="hentry">
-            <header>
-                <h1><a href="../ads-b-on-a-rock64-with-freebsd-stable14.html" rel="bookmark"
-                        title="Permalink to ADS-B on a Rock64 with FreeBSD stable/14">ADS-B on a Rock64 with FreeBSD stable/14</a></h1>
-            </header>
+            <h3><a href="../ads-b-on-a-rock64-with-freebsd-stable14.html" rel="bookmark"
+                    title="Permalink to ADS-B on a Rock64 with FreeBSD stable/14">ADS-B on a Rock64 with FreeBSD stable/14</a></h3>
 
             <div class="entry-content">
             <p>Notes on RTL-SDR USB devices with FreeBSD 14 on a Pine64 Rock64</p>
@@ -149,10 +147,8 @@
             </div>
         </article></li>
         <li><article class="hentry">
-            <header>
-                <h1><a href="../listening-to-flight-details-as-aircraft-pass-overhead.html" rel="bookmark"
-                        title="Permalink to Listening to flight details as aircraft pass overhead">Listening to flight details as aircraft pass overhead</a></h1>
-            </header>
+            <h3><a href="../listening-to-flight-details-as-aircraft-pass-overhead.html" rel="bookmark"
+                    title="Permalink to Listening to flight details as aircraft pass overhead">Listening to flight details as aircraft pass overhead</a></h3>
 
             <div class="entry-content">
             <p>Using TTS to listen to ADS-B output.</p>
@@ -160,7 +156,8 @@
             </div>
         </article></li>
             </ol>
-            </section>
+            </aside>
+</div>
             <div class="clear"></div>
             <footer>
                 <a rel="me" href="https://mastodon.sdf.org/@joelp">© 2024 mastodon.sdf.org/@joelp</a>

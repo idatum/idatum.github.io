@@ -31,8 +31,10 @@
             <h2>Various personal weekend projects</h2>
         </div>
     </header>
-    <div id="wrapper">
-        <div id="content">    <h4 class="date">Jan 13, 2024</h4>
+    <div id="wrapper" class="notes-wrapper">
+        <div id="content"><div class="notes-layout has-related-notes">
+        <div class="featured-note">
+    <h4 class="date">Jan 13, 2024</h4>
 
 <article class="post">
     <h2 class="title">
@@ -82,7 +84,7 @@
     for (int i=0; i &lt; connect_loops; ++i) {
       if (WiFi.status() != WL_CONNECTED) {
         delay(250);
-        Serial.print(".");
+        Serial.print(&quot;.&quot;);
         continue;
       }
     }
@@ -109,9 +111,9 @@
 <span class="w">    </span><span class="nx">WiFiClient</span><span class="w"> </span><span class="nx">wifiClient</span><span class="p">;</span>
 <span class="w">    </span><span class="nx">IPAddress</span><span class="w"> </span><span class="nx">mqttHost</span><span class="p">(</span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="mi">168</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
 <span class="w">    </span><span class="nx">PubSubClient</span><span class="w"> </span><span class="nx">mqttClient</span><span class="p">(</span><span class="nx">wifiClient</span><span class="p">,</span><span class="w"> </span><span class="nx">mqttHost</span><span class="p">,</span><span class="w"> </span><span class="mi">1883</span><span class="p">);</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">mqttClient</span><span class="p">.</span><span class="nx">connect</span><span class="p">(</span><span class="s">"frontgate_client"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nx">mqttClient</span><span class="p">.</span><span class="nx">publish</span><span class="p">(</span><span class="nx">String</span><span class="p">(</span><span class="s">"HA/trigger/"</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">WiFi</span><span class="p">.</span><span class="nx">hostname</span><span class="p">(),</span>
-<span class="w">        </span><span class="nx">String</span><span class="p">(</span><span class="s">"{\"event_type\":\"triggered\",\"VCC\":"</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">vcc</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"}"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">mqttClient</span><span class="p">.</span><span class="nx">connect</span><span class="p">(</span><span class="s">&quot;frontgate_client&quot;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">mqttClient</span><span class="p">.</span><span class="nx">publish</span><span class="p">(</span><span class="nx">String</span><span class="p">(</span><span class="s">&quot;HA/trigger/&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">WiFi</span><span class="p">.</span><span class="nx">hostname</span><span class="p">(),</span>
+<span class="w">        </span><span class="nx">String</span><span class="p">(</span><span class="s">&quot;{\&quot;event_type\&quot;:\&quot;triggered\&quot;,\&quot;VCC\&quot;:&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">vcc</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;}&quot;</span><span class="p">);</span>
 <span class="w">      </span><span class="nx">mqttClient</span><span class="p">.</span><span class="nx">disconnect</span><span class="p">();</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
@@ -169,11 +171,11 @@ device_tracker: !include mqtt_device_tracker.yaml
 </code></pre></div>
 
 <p>And finally, mqtt_event.yaml:</p>
-<div class="highlight"><pre><span></span><code><span class="o">-</span><span class="w"> </span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Front gate"</span>
+<div class="highlight"><pre><span></span><code><span class="o">-</span><span class="w"> </span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Front gate&quot;</span>
 <span class="w">  </span><span class="nx">unique_id</span><span class="p">:</span><span class="w"> </span><span class="nx">mqtt_event</span><span class="p">.</span><span class="nx">front_gate_trigger</span>
-<span class="w">  </span><span class="nx">state_topic</span><span class="p">:</span><span class="w"> </span><span class="s">"HA/trigger/ESP-xxxxxx"</span>
+<span class="w">  </span><span class="nx">state_topic</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;HA/trigger/ESP-xxxxxx&quot;</span>
 <span class="w">  </span><span class="nx">event_types</span><span class="p">:</span>
-<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="s">"triggered"</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="s">&quot;triggered&quot;</span>
 </code></pre></div>
 
 <p>Note the device_tracker in mqtt.yaml. I use <a href="https://github.com/idatum/unifi_tracker">unifi_tracker</a> for home presence detection in Home Assistant. Generally, no household members leave the house without their phone, so I use my Unifi APs to keep track of active phone connections to determine if anyone is home.</p>
@@ -233,15 +235,13 @@ device_tracker: !include mqtt_device_tracker.yaml
             &nbsp;<a href="../tag/mqtt.html" class="tags selected">MQTT</a>
             &nbsp;<a href="../tag/c.html" class="tags">C</a>
     </div>
-</article>            <section id="content" class="body">
-                <h1>Releated notes</h1>
-                <hr />
+</article>        </div>
+            <aside class="related-notes" aria-labelledby="related-notes-heading">
+                <h2 id="related-notes-heading">Related notes</h2>
                 <ol id="posts-list" class="hfeed">
         <li><article class="hentry">
-            <header>
-                <h1><a href="../listening-to-flight-details-as-aircraft-pass-overhead.html" rel="bookmark"
-                        title="Permalink to Listening to flight details as aircraft pass overhead">Listening to flight details as aircraft pass overhead</a></h1>
-            </header>
+            <h3><a href="../listening-to-flight-details-as-aircraft-pass-overhead.html" rel="bookmark"
+                    title="Permalink to Listening to flight details as aircraft pass overhead">Listening to flight details as aircraft pass overhead</a></h3>
 
             <div class="entry-content">
             <p>Using TTS to listen to ADS-B output.</p>
@@ -249,7 +249,8 @@ device_tracker: !include mqtt_device_tracker.yaml
             </div>
         </article></li>
             </ol>
-            </section>
+            </aside>
+</div>
             <div class="clear"></div>
             <footer>
                 <a rel="me" href="https://mastodon.sdf.org/@joelp">© 2024 mastodon.sdf.org/@joelp</a>

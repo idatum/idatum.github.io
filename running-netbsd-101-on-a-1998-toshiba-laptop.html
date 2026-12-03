@@ -33,7 +33,7 @@
             <h2>Various personal weekend projects</h2>
         </div>
     </header>
-    <div id="wrapper">
+    <div id="wrapper" class="">
         <div id="content">    <h4 class="date">Dec 26, 2024</h4>
 
 <article class="post">
@@ -83,7 +83,7 @@ hostname=toshsatpro
 wscons=YES
 dhcpcd=YES
 ntpd=YES
-ntpd_flags="-g"
+ntpd_flags=&quot;-g&quot;
 sshd=NO
 makemandb=NO
 </code></pre></div>
@@ -141,7 +141,7 @@ procfs /proc procfs rw
 <span class="nx">total</span><span class="w"> </span><span class="nx">memory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">81660</span><span class="w"> </span><span class="nx">KB</span>
 <span class="nx">avail</span><span class="w"> </span><span class="nx">memory</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">71732</span><span class="w"> </span><span class="nx">KB</span>
 <span class="nx">timecounter</span><span class="p">:</span><span class="w"> </span><span class="nx">Timecounters</span><span class="w"> </span><span class="nx">tick</span><span class="w"> </span><span class="nx">every</span><span class="w"> </span><span class="m m-Double">10.000</span><span class="w"> </span><span class="nx">msec</span>
-<span class="nx">timecounter</span><span class="p">:</span><span class="w"> </span><span class="nx">Timecounter</span><span class="w"> </span><span class="s">"i8254"</span><span class="w"> </span><span class="nx">frequency</span><span class="w"> </span><span class="mi">1193182</span><span class="w"> </span><span class="nx">Hz</span><span class="w"> </span><span class="nx">quality</span><span class="w"> </span><span class="mi">100</span>
+<span class="nx">timecounter</span><span class="p">:</span><span class="w"> </span><span class="nx">Timecounter</span><span class="w"> </span><span class="s">&quot;i8254&quot;</span><span class="w"> </span><span class="nx">frequency</span><span class="w"> </span><span class="mi">1193182</span><span class="w"> </span><span class="nx">Hz</span><span class="w"> </span><span class="nx">quality</span><span class="w"> </span><span class="mi">100</span>
 <span class="nx">mainbus0</span><span class="w"> </span><span class="p">(</span><span class="nx">root</span><span class="p">)</span>
 <span class="nx">cpu0</span><span class="w"> </span><span class="nx">at</span><span class="w"> </span><span class="nx">mainbus0</span>
 <span class="nx">cpu0</span><span class="p">:</span><span class="w"> </span><span class="nx">Use</span><span class="w"> </span><span class="nx">cpuid</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">serialize</span><span class="w"> </span><span class="nx">rdtsc</span>
@@ -191,8 +191,8 @@ procfs /proc procfs rw
 <span class="nx">pcmcia0</span><span class="w"> </span><span class="nx">at</span><span class="w"> </span><span class="nx">pcic0</span><span class="w"> </span><span class="nx">controller</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="nx">socket</span><span class="w"> </span><span class="mi">0</span>
 <span class="nx">pcmcia1</span><span class="w"> </span><span class="nx">at</span><span class="w"> </span><span class="nx">pcic0</span><span class="w"> </span><span class="nx">controller</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="nx">socket</span><span class="w"> </span><span class="mi">1</span>
 <span class="nx">attimer0</span><span class="p">:</span><span class="w"> </span><span class="nx">attached</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">pcppi0</span>
-<span class="nx">timecounter</span><span class="p">:</span><span class="w"> </span><span class="nx">Timecounter</span><span class="w"> </span><span class="s">"clockinterrupt"</span><span class="w"> </span><span class="nx">frequency</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="nx">Hz</span><span class="w"> </span><span class="nx">quality</span><span class="w"> </span><span class="mi">0</span>
-<span class="nx">timecounter</span><span class="p">:</span><span class="w"> </span><span class="nx">Timecounter</span><span class="w"> </span><span class="s">"TSC"</span><span class="w"> </span><span class="nx">frequency</span><span class="w"> </span><span class="mi">132844400</span><span class="w"> </span><span class="nx">Hz</span><span class="w"> </span><span class="nx">quality</span><span class="w"> </span><span class="mi">3000</span>
+<span class="nx">timecounter</span><span class="p">:</span><span class="w"> </span><span class="nx">Timecounter</span><span class="w"> </span><span class="s">&quot;clockinterrupt&quot;</span><span class="w"> </span><span class="nx">frequency</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="nx">Hz</span><span class="w"> </span><span class="nx">quality</span><span class="w"> </span><span class="mi">0</span>
+<span class="nx">timecounter</span><span class="p">:</span><span class="w"> </span><span class="nx">Timecounter</span><span class="w"> </span><span class="s">&quot;TSC&quot;</span><span class="w"> </span><span class="nx">frequency</span><span class="w"> </span><span class="mi">132844400</span><span class="w"> </span><span class="nx">Hz</span><span class="w"> </span><span class="nx">quality</span><span class="w"> </span><span class="mi">3000</span>
 <span class="nx">pcic0</span><span class="p">:</span><span class="w"> </span><span class="nx">controller</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="nx">detecting</span><span class="w"> </span><span class="nx">irqs</span><span class="w"> </span><span class="nx">with</span><span class="w"> </span><span class="nx">mask</span><span class="w"> </span><span class="mh">0xdeb8</span><span class="p">:.</span><span class="m m-Double">.9</span><span class="p">.</span><span class="m m-Double">.15</span>
 <span class="nx">pcic0</span><span class="p">:</span><span class="w"> </span><span class="nx">using</span><span class="w"> </span><span class="nx">irq</span><span class="w"> </span><span class="mi">9</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nx">socket</span><span class="w"> </span><span class="nx">events</span>
 <span class="nx">autoconfiguration</span><span class="w"> </span><span class="nx">error</span><span class="p">:</span><span class="w"> </span><span class="nx">pcic0</span><span class="p">:</span><span class="w"> </span><span class="nx">WARNING</span><span class="p">:</span><span class="w"> </span><span class="nx">powerhook_establish</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="nx">deprecated</span>
