@@ -105,7 +105,7 @@
 
 <p>Note the -R option. The script connects to hostB:2222 and opens localhost:2223.</p>
 <h4>FreeBSD VM sshd jail</h4>
-<p>I already have a FreeBSD (small, low cost) VM instance running for a simple website I use for my home weather station data and weather cam. A jail isolates the nginx server. It is easy for me to add another jail that serves as the sshd jump host.</p>
+<p>I already have a FreeBSD (small, low cost) VM instance running for a simple website I use for my home weather station data and weather cam. A jail isolates the nginx server. It is easy for me to add another jail that serves as the sshd jump host. An example sshd_config is here <a href="#example-sshd-config">[0]</a></p>
 <p>Again, the <code>sshd</code> on the VM sshd jail only allows key auth and has the most secure settings focused on serving as a jump host.</p>
 <p>The FreeBSD VM has both a public IPv4 and IPv6 address. When I tether my laptop, my phone gives an IPv6 address. If no IPv6 is available, I can still get through to my IPv6-only home lab network via IPv4.</p>
 <h4>Summary</h4>
@@ -115,6 +115,94 @@
 <p>hostA --&gt; hostB:2222 --&gt; hostB:localhost:2223 --&gt; hostC --&gt; ha-server</p>
 <p>This opens port localhost:8123 on hostA (laptop) by jumping to hostC which then connects to ha-server to set up the SSH tunnel for HA's port 8123. From my laptop, I use my browser to connect to http://localhost:8123 to log into my HA dashboard. I'm not concerned about using http instead of https because I know the identity of each of the <code>sshd</code> instances, and SSH provides encryption.</p>
 <p>I find SSH and FreeBSD jails both great tools to remotely access my home network.</p>
+<p><a id="example-sshd-config"></a></p>
+<p>[0] Plausible sshd_config</p>
+<div class="highlight"><pre><span></span><code><span class="n">Protocol</span><span class="w"> </span><span class="mi">2</span>
+<span class="n">Port</span><span class="w"> </span><span class="mi">2222</span>
+<span class="n">AddressFamily</span><span class="w"> </span><span class="n">any</span>
+<span class="n">ListenAddress</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.0</span>
+<span class="n">ListenAddress</span><span class="w"> </span><span class="p">::</span>
+
+<span class="n">HostKey</span><span class="w"> </span><span class="o">/</span><span class="n">etc</span><span class="o">/</span><span class="n">ssh</span><span class="o">/</span><span class="n">ssh_host_ed25519_key</span>
+
+<span class="c1"># Ciphers and keying</span>
+<span class="n">RekeyLimit</span><span class="w"> </span><span class="n">default</span><span class="w"> </span><span class="n">none</span>
+
+<span class="n">Ciphers</span><span class="w"> </span><span class="n">chacha20</span><span class="o">-</span><span class="n">poly1305</span><span class="err">@</span><span class="n">openssh</span><span class="o">.</span><span class="n">com</span><span class="p">,</span><span class="n">aes192</span><span class="o">-</span><span class="n">ctr</span><span class="p">,</span><span class="n">aes256</span><span class="o">-</span><span class="n">ctr</span><span class="p">,</span><span class="n">aes128</span><span class="o">-</span><span class="n">gcm</span><span class="err">@</span><span class="n">openssh</span><span class="o">.</span><span class="n">com</span><span class="p">,</span><span class="n">aes256</span><span class="o">-</span><span class="n">gcm</span><span class="err">@</span><span class="n">openssh</span><span class="o">.</span><span class="n">com</span>
+<span class="n">MACs</span><span class="w"> </span><span class="n">umac</span><span class="o">-</span><span class="mi">128</span><span class="o">-</span><span class="n">etm</span><span class="err">@</span><span class="n">openssh</span><span class="o">.</span><span class="n">com</span><span class="p">,</span><span class="n">hmac</span><span class="o">-</span><span class="n">sha2</span><span class="o">-</span><span class="mi">256</span><span class="o">-</span><span class="n">etm</span><span class="err">@</span><span class="n">openssh</span><span class="o">.</span><span class="n">com</span><span class="p">,</span><span class="n">hmac</span><span class="o">-</span><span class="n">sha2</span><span class="o">-</span><span class="mi">512</span><span class="o">-</span><span class="n">etm</span><span class="err">@</span><span class="n">openssh</span><span class="o">.</span><span class="n">com</span>
+<span class="n">KexAlgorithms</span><span class="w"> </span><span class="n">mlkem768x25519</span><span class="o">-</span><span class="n">sha256</span><span class="p">,</span><span class="n">sntrup761x25519</span><span class="o">-</span><span class="n">sha512</span><span class="err">@</span><span class="n">openssh</span><span class="o">.</span><span class="n">com</span><span class="p">,</span><span class="n">curve25519</span><span class="o">-</span><span class="n">sha256</span>
+
+<span class="c1"># Logging</span>
+<span class="n">SyslogFacility</span><span class="w"> </span><span class="n">AUTH</span>
+<span class="n">LogLevel</span><span class="w"> </span><span class="n">INFO</span>
+
+<span class="c1"># Authentication:</span>
+
+<span class="n">AllowUsers</span><span class="w"> </span><span class="n">labuser</span>
+
+<span class="n">ChallengeResponseAuthentication</span><span class="w"> </span><span class="n">no</span>
+
+<span class="n">LoginGraceTime</span><span class="w"> </span><span class="mi">30</span>
+<span class="n">PermitRootLogin</span><span class="w"> </span><span class="n">no</span>
+<span class="n">StrictModes</span><span class="w"> </span><span class="n">yes</span>
+<span class="n">MaxAuthTries</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">MaxSessions</span><span class="w"> </span><span class="mi">0</span>
+
+<span class="n">PubkeyAuthentication</span><span class="w"> </span><span class="n">yes</span>
+<span class="n">AuthenticationMethods</span><span class="w"> </span><span class="n">publickey</span>
+
+<span class="c1"># The default is to check both .ssh/authorized_keys and .ssh/authorized_keys2</span>
+<span class="c1"># but this is overridden so installations will only check .ssh/authorized_keys</span>
+<span class="n">AuthorizedKeysFile</span><span class="w">      </span><span class="o">.</span><span class="n">ssh</span><span class="o">/</span><span class="n">authorized_keys</span>
+<span class="n">AuthorizedPrincipalsFile</span><span class="w"> </span><span class="n">none</span>
+<span class="n">AuthorizedKeysCommand</span><span class="w"> </span><span class="n">none</span>
+<span class="n">AuthorizedKeysCommandUser</span><span class="w"> </span><span class="n">nobody</span>
+
+<span class="n">HostbasedAuthentication</span><span class="w"> </span><span class="n">no</span>
+<span class="n">IgnoreUserKnownHosts</span><span class="w"> </span><span class="n">no</span>
+
+<span class="n">PasswordAuthentication</span><span class="w"> </span><span class="n">no</span>
+<span class="n">PermitEmptyPasswords</span><span class="w"> </span><span class="n">no</span>
+<span class="n">KbdInteractiveAuthentication</span><span class="w"> </span><span class="n">no</span>
+
+<span class="c1"># Kerberos options</span>
+<span class="n">KerberosAuthentication</span><span class="w"> </span><span class="n">no</span>
+<span class="n">KerberosOrLocalPasswd</span><span class="w"> </span><span class="n">no</span>
+<span class="n">KerberosTicketCleanup</span><span class="w"> </span><span class="n">no</span>
+<span class="c1">#KerberosGetAFSToken no</span>
+
+<span class="c1"># GSSAPI options</span>
+<span class="n">GSSAPIAuthentication</span><span class="w"> </span><span class="n">no</span>
+<span class="n">GSSAPICleanupCredentials</span><span class="w"> </span><span class="n">yes</span>
+
+<span class="c1"># PAM authentication</span>
+<span class="n">UsePAM</span><span class="w"> </span><span class="n">no</span>
+
+<span class="n">AllowAgentForwarding</span><span class="w"> </span><span class="n">no</span>
+<span class="n">AllowTcpForwarding</span><span class="w"> </span><span class="n">yes</span>
+<span class="n">GatewayPorts</span><span class="w"> </span><span class="n">no</span>
+<span class="n">X11Forwarding</span><span class="w"> </span><span class="n">no</span>
+<span class="n">PermitTTY</span><span class="w"> </span><span class="n">no</span>
+<span class="n">PrintMotd</span><span class="w"> </span><span class="n">no</span>
+<span class="n">PrintLastLog</span><span class="w"> </span><span class="n">no</span>
+<span class="n">TCPKeepAlive</span><span class="w"> </span><span class="n">yes</span>
+<span class="n">PermitUserEnvironment</span><span class="w"> </span><span class="n">no</span>
+<span class="n">Compression</span><span class="w"> </span><span class="n">no</span>
+<span class="n">ClientAliveInterval</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">ClientAliveCountMax</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">UseDNS</span><span class="w"> </span><span class="n">no</span>
+<span class="n">PidFile</span><span class="w"> </span><span class="o">/</span><span class="k">var</span><span class="o">/</span><span class="n">run</span><span class="o">/</span><span class="n">sshd</span><span class="o">.</span><span class="n">pid</span>
+<span class="n">MaxStartups</span><span class="w"> </span><span class="mi">10</span><span class="p">:</span><span class="mi">30</span><span class="p">:</span><span class="mi">60</span>
+<span class="n">PermitTunnel</span><span class="w"> </span><span class="n">no</span>
+<span class="n">ChrootDirectory</span><span class="w"> </span><span class="n">none</span>
+<span class="n">UseBlocklist</span><span class="w"> </span><span class="n">no</span>
+
+<span class="c1"># no default banner path</span>
+<span class="n">Banner</span><span class="w"> </span><span class="n">none</span>
+
+<span class="c1"># override default of no subsystems</span>
+<span class="n">Subsystem</span><span class="w">       </span><span class="n">sftp</span><span class="w">    </span><span class="o">/</span><span class="n">usr</span><span class="o">/</span><span class="n">libexec</span><span class="o">/</span><span class="n">sftp</span><span class="o">-</span><span class="n">server</span>
+</code></pre></div>
     <div class="clear"></div>
 
     <div class="hidden">

@@ -62,7 +62,7 @@
 
 &lt;p&gt;Note the -R option. The script connects to hostB:2222 and opens localhost:2223.&lt;/p&gt;
 &lt;h4&gt;FreeBSD VM sshd jail&lt;/h4&gt;
-&lt;p&gt;I already have a FreeBSD (small, low cost) VM instance running for a simple website I use for my home weather station data and weather cam. A jail isolates the nginx server. It is easy for me to add another jail that serves as the sshd jump host.&lt;/p&gt;
+&lt;p&gt;I already have a FreeBSD (small, low cost) VM instance running for a simple website I use for my home weather station data and weather cam. A jail isolates the nginx server. It is easy for me to add another jail that serves as the sshd jump host. An example sshd_config is here &lt;a href="#example-sshd-config"&gt;[0]&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;Again, the &lt;code&gt;sshd&lt;/code&gt; on the VM sshd jail only allows key auth and has the most secure settings focused on serving as a jump host.&lt;/p&gt;
 &lt;p&gt;The FreeBSD VM has both a public IPv4 and IPv6 address. When I tether my laptop, my phone gives an IPv6 address. If no IPv6 is available, I can still get through to my IPv6-only home lab network via IPv4.&lt;/p&gt;
 &lt;h4&gt;Summary&lt;/h4&gt;
@@ -71,7 +71,95 @@
 &lt;p&gt;The connect path looks like this:&lt;/p&gt;
 &lt;p&gt;hostA --&amp;gt; hostB:2222 --&amp;gt; hostB:localhost:2223 --&amp;gt; hostC --&amp;gt; ha-server&lt;/p&gt;
 &lt;p&gt;This opens port localhost:8123 on hostA (laptop) by jumping to hostC which then connects to ha-server to set up the SSH tunnel for HA's port 8123. From my laptop, I use my browser to connect to http://localhost:8123 to log into my HA dashboard. I'm not concerned about using http instead of https because I know the identity of each of the &lt;code&gt;sshd&lt;/code&gt; instances, and SSH provides encryption.&lt;/p&gt;
-&lt;p&gt;I find SSH and FreeBSD jails both great tools to remotely access my home network.&lt;/p&gt;</content><category term="BSD"/><category term="FreeBSD"/><category term="OpenSSH"/></entry><entry><title>Running NetBSD 10.1 on a 1998 Toshiba laptop</title><link href="https://idatum.net/running-netbsd-101-on-a-1998-toshiba-laptop.html" rel="alternate"/><published>2024-12-26T00:00:00-08:00</published><updated>2024-12-26T00:00:00-08:00</updated><author><name>@joelp@mastodon.sdf.org</name></author><id>tag:idatum.net,2024-12-26:/running-netbsd-101-on-a-1998-toshiba-laptop.html</id><summary type="html">&lt;p&gt;Notes on running NetBSD 10.1 on a Toshiba Satellite Pro 445 CDT&lt;/p&gt;</summary><content type="html">&lt;h4&gt;Moving from NetBSD 5.1 to NetBSD 10.1&lt;/h4&gt;
+&lt;p&gt;I find SSH and FreeBSD jails both great tools to remotely access my home network.&lt;/p&gt;
+&lt;p&gt;&lt;a id="example-sshd-config"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;[0] Plausible sshd_config&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;Protocol&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;2&lt;/span&gt;
+&lt;span class="n"&gt;Port&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;2222&lt;/span&gt;
+&lt;span class="n"&gt;AddressFamily&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;any&lt;/span&gt;
+&lt;span class="n"&gt;ListenAddress&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mf"&gt;0.0&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="mf"&gt;0.0&lt;/span&gt;
+&lt;span class="n"&gt;ListenAddress&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;::&lt;/span&gt;
+
+&lt;span class="n"&gt;HostKey&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;etc&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;ssh&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;ssh_host_ed25519_key&lt;/span&gt;
+
+&lt;span class="c1"&gt;# Ciphers and keying&lt;/span&gt;
+&lt;span class="n"&gt;RekeyLimit&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;default&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;none&lt;/span&gt;
+
+&lt;span class="n"&gt;Ciphers&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;chacha20&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;poly1305&lt;/span&gt;&lt;span class="err"&gt;@&lt;/span&gt;&lt;span class="n"&gt;openssh&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;com&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;aes192&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;ctr&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;aes256&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;ctr&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;aes128&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;gcm&lt;/span&gt;&lt;span class="err"&gt;@&lt;/span&gt;&lt;span class="n"&gt;openssh&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;com&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;aes256&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;gcm&lt;/span&gt;&lt;span class="err"&gt;@&lt;/span&gt;&lt;span class="n"&gt;openssh&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;com&lt;/span&gt;
+&lt;span class="n"&gt;MACs&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;umac&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mi"&gt;128&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;etm&lt;/span&gt;&lt;span class="err"&gt;@&lt;/span&gt;&lt;span class="n"&gt;openssh&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;com&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;hmac&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;sha2&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mi"&gt;256&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;etm&lt;/span&gt;&lt;span class="err"&gt;@&lt;/span&gt;&lt;span class="n"&gt;openssh&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;com&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;hmac&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;sha2&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mi"&gt;512&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;etm&lt;/span&gt;&lt;span class="err"&gt;@&lt;/span&gt;&lt;span class="n"&gt;openssh&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;com&lt;/span&gt;
+&lt;span class="n"&gt;KexAlgorithms&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;mlkem768x25519&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;sha256&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;sntrup761x25519&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;sha512&lt;/span&gt;&lt;span class="err"&gt;@&lt;/span&gt;&lt;span class="n"&gt;openssh&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;com&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="n"&gt;curve25519&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;sha256&lt;/span&gt;
+
+&lt;span class="c1"&gt;# Logging&lt;/span&gt;
+&lt;span class="n"&gt;SyslogFacility&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;AUTH&lt;/span&gt;
+&lt;span class="n"&gt;LogLevel&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;INFO&lt;/span&gt;
+
+&lt;span class="c1"&gt;# Authentication:&lt;/span&gt;
+
+&lt;span class="n"&gt;AllowUsers&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;labuser&lt;/span&gt;
+
+&lt;span class="n"&gt;ChallengeResponseAuthentication&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+
+&lt;span class="n"&gt;LoginGraceTime&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;30&lt;/span&gt;
+&lt;span class="n"&gt;PermitRootLogin&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;StrictModes&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;yes&lt;/span&gt;
+&lt;span class="n"&gt;MaxAuthTries&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;3&lt;/span&gt;
+&lt;span class="n"&gt;MaxSessions&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;
+
+&lt;span class="n"&gt;PubkeyAuthentication&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;yes&lt;/span&gt;
+&lt;span class="n"&gt;AuthenticationMethods&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;publickey&lt;/span&gt;
+
+&lt;span class="c1"&gt;# The default is to check both .ssh/authorized_keys and .ssh/authorized_keys2&lt;/span&gt;
+&lt;span class="c1"&gt;# but this is overridden so installations will only check .ssh/authorized_keys&lt;/span&gt;
+&lt;span class="n"&gt;AuthorizedKeysFile&lt;/span&gt;&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;ssh&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;authorized_keys&lt;/span&gt;
+&lt;span class="n"&gt;AuthorizedPrincipalsFile&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;none&lt;/span&gt;
+&lt;span class="n"&gt;AuthorizedKeysCommand&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;none&lt;/span&gt;
+&lt;span class="n"&gt;AuthorizedKeysCommandUser&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;nobody&lt;/span&gt;
+
+&lt;span class="n"&gt;HostbasedAuthentication&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;IgnoreUserKnownHosts&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+
+&lt;span class="n"&gt;PasswordAuthentication&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;PermitEmptyPasswords&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;KbdInteractiveAuthentication&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+
+&lt;span class="c1"&gt;# Kerberos options&lt;/span&gt;
+&lt;span class="n"&gt;KerberosAuthentication&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;KerberosOrLocalPasswd&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;KerberosTicketCleanup&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="c1"&gt;#KerberosGetAFSToken no&lt;/span&gt;
+
+&lt;span class="c1"&gt;# GSSAPI options&lt;/span&gt;
+&lt;span class="n"&gt;GSSAPIAuthentication&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;GSSAPICleanupCredentials&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;yes&lt;/span&gt;
+
+&lt;span class="c1"&gt;# PAM authentication&lt;/span&gt;
+&lt;span class="n"&gt;UsePAM&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+
+&lt;span class="n"&gt;AllowAgentForwarding&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;AllowTcpForwarding&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;yes&lt;/span&gt;
+&lt;span class="n"&gt;GatewayPorts&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;X11Forwarding&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;PermitTTY&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;PrintMotd&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;PrintLastLog&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;TCPKeepAlive&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;yes&lt;/span&gt;
+&lt;span class="n"&gt;PermitUserEnvironment&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;Compression&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;ClientAliveInterval&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;
+&lt;span class="n"&gt;ClientAliveCountMax&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;3&lt;/span&gt;
+&lt;span class="n"&gt;UseDNS&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;PidFile&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="k"&gt;var&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;run&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;sshd&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;pid&lt;/span&gt;
+&lt;span class="n"&gt;MaxStartups&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;10&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="mi"&gt;30&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="mi"&gt;60&lt;/span&gt;
+&lt;span class="n"&gt;PermitTunnel&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+&lt;span class="n"&gt;ChrootDirectory&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;none&lt;/span&gt;
+&lt;span class="n"&gt;UseBlocklist&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;no&lt;/span&gt;
+
+&lt;span class="c1"&gt;# no default banner path&lt;/span&gt;
+&lt;span class="n"&gt;Banner&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;none&lt;/span&gt;
+
+&lt;span class="c1"&gt;# override default of no subsystems&lt;/span&gt;
+&lt;span class="n"&gt;Subsystem&lt;/span&gt;&lt;span class="w"&gt;       &lt;/span&gt;&lt;span class="n"&gt;sftp&lt;/span&gt;&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;usr&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;libexec&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;sftp&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;server&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;</content><category term="BSD"/><category term="FreeBSD"/><category term="OpenSSH"/></entry><entry><title>Running NetBSD 10.1 on a 1998 Toshiba laptop</title><link href="https://idatum.net/running-netbsd-101-on-a-1998-toshiba-laptop.html" rel="alternate"/><published>2024-12-26T00:00:00-08:00</published><updated>2024-12-26T00:00:00-08:00</updated><author><name>@joelp@mastodon.sdf.org</name></author><id>tag:idatum.net,2024-12-26:/running-netbsd-101-on-a-1998-toshiba-laptop.html</id><summary type="html">&lt;p&gt;Notes on running NetBSD 10.1 on a Toshiba Satellite Pro 445 CDT&lt;/p&gt;</summary><content type="html">&lt;h4&gt;Moving from NetBSD 5.1 to NetBSD 10.1&lt;/h4&gt;
 &lt;p&gt;Here are my notes on running NetBSD 10.1 on my first personal laptop that I still keep, a 1998 i586 Toshiba Satellite Pro with 81Mb of RAM and a 1Gb IBM 2.5" IDE HD. In summary, the latest NetBSD runs well on this old hardware using an IDE to CF adapter and several changes to the i386 GENERIC kernel.&lt;/p&gt;
 &lt;p&gt;During the holiday break time of year I take out my old hardware and make sure it passes a threshold: it can boot the latest NetBSD. Last year (2023) at this time I didn't have an IDE adapter to either externally upgrade the old laptop's original HD from NetBSD 5.1 to 10_RC (at the time) or replace the HD with solid state storage (e.g. Compact Flash drive). I also didn't take the time to aggressivly trim the i386 GENERIC kernel to save available RAM (working with little to start with). The result was a lot of swap space use with 10_RC GENERIC and root on a USB memory stick. My &lt;a href="/upgrading-from-netbsd-51-to-10_rc1.html"&gt;2023 notes are here&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;This year I finally got motived and bought a CF to IDE HD adapter:
