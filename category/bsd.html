@@ -88,8 +88,8 @@
 <p>Assume no password auth and only key auth. Both hostB and hostC would have the client hostA's public key in their <code>authorized_keys</code>, but hostC does not have hostB's.</p>
 <p>If hostB is a public endpoint on a VM and it gets compromised, you can worry less about an adversary moving easily to hostC, your home lab <code>sshd</code>.</p>
 <p>Here's what the client's CLI would look like:</p>
-<p><code>ssh -J user@hostB:2222 user@hostC -p 2223</code></p>
-<p>This connects an SSH client to port 2222 on hostB, then connects to hostC through local port 2223 on hostB. More on port 2223 next.</p>
+<p><code>ssh -J user@hostB:2222 -p 2223 user@localhost</code></p>
+<p>This connects an SSH client to port 2222 on hostB, then connects to localhost:2223 as reached from hostB. A reverse SSH tunnel forwards that connection to port 22 on hostC. More on port 2223 next.</p>
 <h3>SSH reverse tunnels</h3>
 <p>In the example above, port 2223 is open (only localhost, not external) on hostB to connect to hostC. This is set up with a reverse SSH tunnel. On the sshd jail on hostC a shell script can maintain an SSH connection to hostB and open the port. The script for the reverse tunnel can look something like this:</p>
 <div class="highlight"><pre><span></span><code><span class="k">while</span><span class="w"> </span><span class="o">[</span><span class="n"> true </span><span class="o">]</span>
